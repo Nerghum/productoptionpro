@@ -1,0 +1,15 @@
+[package]
+name = "advanced-product-options-cart-transform"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+shopify_function = "=2.0.0"
+shopify_function_provider = "=2.0.0"
+
+[profile.release]
+lto = true
+opt-level = 'z'
+strip = true

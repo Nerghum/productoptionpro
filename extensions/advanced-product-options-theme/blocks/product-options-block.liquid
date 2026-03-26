@@ -1,0 +1,111 @@
+{% if product %}
+  <div
+    class="apo-block"
+    data-advanced-product-options
+    data-proxy-path="/apps/advanced-product-options"
+    data-upload-path="/apps/advanced-product-options/upload"
+    data-product-handle="{{ product.handle }}"
+    data-product-id="{{ product.id }}"
+    data-product-type="{{ product.type | escape }}"
+    data-template-suffix="{{ template.suffix | default: '' | escape }}"
+    data-collections="{{ product.collections | map: 'handle' | join: ',' }}"
+    data-base-price="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}"
+    data-currency="{{ cart.currency.iso_code | default: shop.currency }}"
+    data-variant-prices='{
+      {% for variant in product.variants %}
+        "{{ variant.id }}": {{ variant.price | divided_by: 100.0 }}{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    }'
+    data-empty-copy="{{ block.settings.empty_state | escape }}"
+    data-loading-copy="{{ block.settings.loading_copy | escape }}"
+    data-support-copy="{{ block.settings.support_copy | escape }}"
+  >
+    <div class="apo-card">
+      <div class="apo-header">
+        <span class="apo-eyebrow" data-apo-eyebrow>{{ block.settings.eyebrow }}</span>
+        <h2 class="apo-heading" data-apo-heading>{{ block.settings.heading }}</h2>
+        <p class="apo-description" data-apo-description>{{ block.settings.description }}</p>
+      </div>
+
+      <div class="apo-shell">
+        <div class="apo-content" data-apo-content>
+          <section class="apo-section">
+            <h3 class="apo-section-title">Loading option set</h3>
+            <p class="apo-section-copy">{{ block.settings.loading_copy }}</p>
+          </section>
+        </div>
+
+        <aside class="apo-sidebar">
+          <section class="apo-summary">
+            <span class="apo-summary-label">Estimated live price</span>
+            <div class="apo-summary-price" data-apo-total>{{ product.selected_or_first_available_variant.price | money }}</div>
+            <div class="apo-summary-lines" data-apo-summary-lines></div>
+          </section>
+
+          <section class="apo-section">
+            <h3 class="apo-section-title">Status</h3>
+            <div class="apo-message apo-message--info" data-apo-message>
+              {{ block.settings.support_copy }}
+            </div>
+          </section>
+
+          <section class="apo-section">
+            <h3 class="apo-section-title">Checkout handoff</h3>
+            <p class="apo-section-copy">
+              Saved fields sync into the product form as line item properties.
+              File and image inputs upload to Shopify first, then attach the
+              resulting URLs to the cart submission.
+            </p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "ProductOption Pro",
+  "target": "section",
+  "stylesheet": "product-options.css",
+  "javascript": "product-options.js",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "ProductOption Pro"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Fallback heading",
+      "default": "Build your configuration"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Fallback description",
+      "default": "Collect custom text, measurements, uploads, gifting requests, and other order-specific inputs directly on the product page."
+    },
+    {
+      "type": "textarea",
+      "id": "loading_copy",
+      "label": "Loading copy",
+      "default": "Fetching the saved template, styling preset, conditional rules, and pricing logic for this product."
+    },
+    {
+      "type": "textarea",
+      "id": "empty_state",
+      "label": "Empty state copy",
+      "default": "No matching ProductOption Pro template is assigned to this product yet."
+    },
+    {
+      "type": "textarea",
+      "id": "support_copy",
+      "label": "Support copy",
+      "default": "This block validates visible fields before add to cart and keeps the native Shopify product form intact."
+    }
+  ]
+}
+{% endschema %}

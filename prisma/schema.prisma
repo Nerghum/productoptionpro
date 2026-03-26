@@ -1,0 +1,136 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model DesignPreset {
+  id            String           @id @default(cuid())
+  shopDomain    String
+  name          String
+  handle        String
+  description   String?
+  mood          String?
+  layout        String?
+  labelPosition String?
+  settingsConfig String
+  isDefault     Boolean          @default(false)
+  templates     OptionTemplate[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([shopDomain])
+  @@unique([shopDomain, handle])
+}
+
+model OptionTemplate {
+  id              String               @id @default(cuid())
+  shopDomain      String
+  name            String
+  handle          String
+  description     String
+  category        String?
+  useCase         String?
+  status          String               @default("draft")
+  basePrice       Float                @default(0)
+  currencyCode    String               @default("USD")
+  activeProducts  Int                  @default(0)
+  completionRate  String?
+  averageLift     String?
+  stylePresetId   String?
+  stylePreset     DesignPreset?        @relation(fields: [stylePresetId], references: [id], onDelete: SetNull)
+  sections        OptionSection[]
+  fields          OptionField[]
+  assignments     TemplateAssignment[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([shopDomain])
+  @@unique([shopDomain, handle])
+}
+
+model OptionSection {
+  id          String         @id @default(cuid())
+  templateId  String
+  key         String
+  title       String
+  description String?
+  layout      String         @default("single")
+  sortOrder   Int            @default(0)
+  template    OptionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([templateId, sortOrder])
+  @@unique([templateId, key])
+}
+
+model OptionField {
+  id               String         @id @default(cuid())
+  templateId       String
+  sectionKey       String
+  key              String
+  type             String
+  label            String
+  helpText         String?
+  placeholder      String?
+  defaultValue     String?
+  inputSuffix      String?
+  isRequired       Boolean        @default(false)
+  sortOrder        Int            @default(0)
+  validationConfig String?
+  conditionConfig  String?
+  pricingConfig    String?
+  choiceConfig     String?
+  template         OptionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([templateId, sortOrder])
+  @@index([templateId, sectionKey])
+  @@unique([templateId, key])
+}
+
+model TemplateAssignment {
+  id            String         @id @default(cuid())
+  templateId    String
+  targetType    String
+  targetLabel   String
+  targetHandle  String
+  coverageCount Int            @default(0)
+  priority      Int            @default(0)
+  template      OptionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([templateId, priority])
+}
